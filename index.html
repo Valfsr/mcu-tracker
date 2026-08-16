@@ -26,7 +26,7 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
-            padding: 40px 20px;
+            padding: 0 20px; /* Ajusté pour la barre fixe */
             display: flex;
             justify-content: center;
         }
@@ -34,12 +34,14 @@
         .container {
             max-width: 900px;
             width: 100%;
+            padding-bottom: 40px;
         }
 
         /* HEADER & LOGO */
         .header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-top: 30px;
+            margin-bottom: 20px;
         }
 
         .marvel-logo {
@@ -59,19 +61,30 @@
             font-weight: 700;
         }
 
-        /* DASHBOARD CARDS */
-        .dashboard {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+        /* BARRE DE STATISTIQUES FIXE (STICKY) */
+        .sticky-bar {
+            position: -webkit-sticky; /* Pour les anciens iPhones */
+            position: sticky;
+            top: 0; /* Reste collé tout en haut */
+            background-color: var(--bg-color); /* Même couleur que le fond pour cacher le texte qui passe dessous */
+            z-index: 1000; /* Reste au-dessus de la liste */
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color); /* Petite ligne de séparation */
             margin-bottom: 20px;
         }
 
+        .dashboard {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
         .card {
+            flex: 1;
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            padding: 20px;
+            padding: 15px;
             display: flex;
             align-items: center;
             gap: 15px;
@@ -95,6 +108,7 @@
             font-weight: 500;
             color: var(--text-muted);
             margin-bottom: 4px;
+            white-space: nowrap;
         }
 
         .card-content .value {
@@ -116,7 +130,7 @@
             text-align: center;
             color: var(--text-muted);
             font-size: 14px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
         /* TABLE */
@@ -147,7 +161,7 @@
 
         .col-num { width: 40px; color: var(--text-muted); }
         .col-check { width: 40px; }
-        .col-duration { text-align: right; color: var(--text-muted); }
+        .col-duration { text-align: right; color: var(--text-muted); white-space: nowrap; }
 
         /* CUSTOM CHECKBOX */
         .checkbox-container {
@@ -178,10 +192,6 @@
             transition: all 0.2s;
         }
 
-        .checkbox-container:hover input ~ .checkmark {
-            border-color: white;
-        }
-
         .checkbox-container input:checked ~ .checkmark {
             background-color: var(--accent-green);
             border-color: var(--accent-green);
@@ -208,12 +218,8 @@
         }
 
         /* CHECKED STATE FOR ROW */
-        .row-checked td {
-            color: var(--text-muted);
-        }
-        .row-checked .col-title {
-            text-decoration: line-through;
-        }
+        .row-checked td { color: var(--text-muted); }
+        .row-checked .col-title { text-decoration: line-through; }
 
         /* FOOTER */
         .footer {
@@ -223,9 +229,35 @@
             margin-top: 30px;
         }
 
-        /* RESPONSIVE */
+        /* RESPONSIVE (Téléphone) */
         @media (max-width: 768px) {
-            .dashboard { grid-template-columns: 1fr; }
+            .dashboard {
+                gap: 8px; /* Réduit l'espace entre les cartes */
+            }
+            .card {
+                padding: 10px 5px;
+                gap: 5px;
+                flex-direction: column; /* Empile l'icône et le texte */
+                text-align: center;
+            }
+            .icon {
+                width: 30px;
+                height: 30px;
+                font-size: 16px;
+            }
+            .card-content h3 {
+                font-size: 10px;
+            }
+            .card-content .value {
+                font-size: 16px;
+            }
+            .card-content .sub-value {
+                font-size: 10px;
+            }
+            /* Ajustements du tableau sur téléphone */
+            th, td { padding: 12px 6px; font-size: 13px; }
+            .col-num { width: 25px; }
+            .col-check { width: 30px; }
         }
     </style>
 </head>
@@ -237,33 +269,36 @@
         <h1>MCU – Liste des Films</h1>
     </div>
 
-    <div class="dashboard">
-        <div class="card">
-            <div class="icon icon-green">🎬</div>
-            <div class="card-content">
-                <h3>Films vus</h3>
-                <div class="value val-green" id="stat-films-vus">0 <span class="val-white">/ 40</span></div>
+    <!-- La barre collante contient les cartes -->
+    <div class="sticky-bar">
+        <div class="dashboard">
+            <div class="card">
+                <div class="icon icon-green">🎬</div>
+                <div class="card-content">
+                    <h3>Films vus</h3>
+                    <div class="value val-green" id="stat-films-vus">0 <span class="val-white">/ 40</span></div>
+                </div>
             </div>
-        </div>
-        <div class="card">
-            <div class="icon icon-green">⏱️</div>
-            <div class="card-content">
-                <h3>Temps total</h3>
-                <div class="value val-green" id="stat-temps-total">0h 00m</div>
-                <div class="sub-value" id="stat-temps-max">sur 0h 00m</div>
+            <div class="card">
+                <div class="icon icon-green">⏱️</div>
+                <div class="card-content">
+                    <h3>Temps total</h3>
+                    <div class="value val-green" id="stat-temps-total">0h 00m</div>
+                    <div class="sub-value" id="stat-temps-max">sur 0h 00m</div>
+                </div>
             </div>
-        </div>
-        <div class="card">
-            <div class="icon icon-blue">📋</div>
-            <div class="card-content">
-                <h3>Films restants</h3>
-                <div class="value val-blue" id="stat-films-restants">40</div>
+            <div class="card">
+                <div class="icon icon-blue">📋</div>
+                <div class="card-content">
+                    <h3>Restants</h3>
+                    <div class="value val-blue" id="stat-films-restants">40</div>
+                </div>
             </div>
         </div>
     </div>
 
     <div class="instruction">
-        Coche les films que tu as déjà vus. Ta progression est sauvegardée automatiquement dans ton navigateur.
+        Coche les films que tu as déjà vus. Ta progression est sauvegardée automatiquement.
     </div>
 
     <table>
@@ -286,7 +321,7 @@
 </div>
 
 <script>
-    // Liste des films extraite de l'image
+    // Liste des films
     const movies = [
         { id: 1, title: "Iron Man (2008)", duration: "2h 06m" },
         { id: 2, title: "L'Incroyable Hulk (2008)", duration: "1h 52m" },
@@ -330,7 +365,7 @@
         { id: 40, title: "Avengers: Secret Wars (2027)", duration: "—" }
     ];
 
-    // Convertit "2h 06m" en minutes (number)
+    // Convertit "2h 06m" en minutes
     function parseDuration(durationStr) {
         if (durationStr === "—") return 0;
         const parts = durationStr.split('h ');
@@ -339,7 +374,7 @@
         return (hours * 60) + minutes;
     }
 
-    // Convertit des minutes (number) en "Xh Ym"
+    // Convertit des minutes en "Xh Ym"
     function formatDuration(totalMinutes) {
         const hours = Math.floor(totalMinutes / 60);
         const minutes = totalMinutes % 60;
@@ -350,12 +385,12 @@
     const tbody = document.getElementById('movie-tbody');
     let watchedState = JSON.parse(localStorage.getItem('mcu_watched')) || {};
     
-    // Calcul de la durée totale possible
+    // Calcul de la durée totale
     let maxMinutes = 0;
     movies.forEach(m => maxMinutes += parseDuration(m.duration));
     document.getElementById('stat-temps-max').innerText = `sur ${formatDuration(maxMinutes)}`;
 
-    // Fonction pour mettre à jour les statistiques globales
+    // Fonction de mise à jour globale
     function updateDashboard() {
         let watchedCount = 0;
         let watchedMinutes = 0;
@@ -367,16 +402,14 @@
             }
         });
 
-        // Mise à jour de l'affichage
         document.getElementById('stat-films-vus').innerHTML = `${watchedCount} <span class="val-white">/ ${movies.length}</span>`;
         document.getElementById('stat-temps-total').innerText = formatDuration(watchedMinutes);
         document.getElementById('stat-films-restants').innerText = (movies.length - watchedCount).toString();
         
-        // Sauvegarde locale
         localStorage.setItem('mcu_watched', JSON.stringify(watchedState));
     }
 
-    // Gestion du clic sur une case
+    // Gestion du clic
     function handleCheck(id) {
         const checkbox = document.getElementById(`check-${id}`);
         const row = document.getElementById(`row-${id}`);
@@ -413,9 +446,7 @@
         tbody.appendChild(row);
     });
 
-    // Initialiser les stats au chargement
     updateDashboard();
-
 </script>
 
 </body>
