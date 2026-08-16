@@ -26,7 +26,7 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
-            padding: 0 20px; /* Ajusté pour la barre fixe */
+            padding: 0 20px;
             display: flex;
             justify-content: center;
         }
@@ -63,13 +63,13 @@
 
         /* BARRE DE STATISTIQUES FIXE (STICKY) */
         .sticky-bar {
-            position: -webkit-sticky; /* Pour les anciens iPhones */
+            position: -webkit-sticky;
             position: sticky;
-            top: 0; /* Reste collé tout en haut */
-            background-color: var(--bg-color); /* Même couleur que le fond pour cacher le texte qui passe dessous */
-            z-index: 1000; /* Reste au-dessus de la liste */
+            top: 0;
+            background-color: var(--bg-color);
+            z-index: 1000;
             padding: 10px 0;
-            border-bottom: 1px solid var(--border-color); /* Petite ligne de séparation */
+            border-bottom: 1px solid var(--border-color);
             margin-bottom: 20px;
         }
 
@@ -161,7 +161,40 @@
 
         .col-num { width: 40px; color: var(--text-muted); }
         .col-check { width: 40px; }
-        .col-duration { text-align: right; color: var(--text-muted); white-space: nowrap; }
+        
+        /* Flex pour aligner la durée et le bouton */
+        td.col-duration { 
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            color: var(--text-muted); 
+            white-space: nowrap; 
+        }
+        
+        th.col-duration {
+            text-align: right;
+        }
+
+        /* BOUTON WATCH */
+        .btn-watch {
+            background-color: var(--marvel-red);
+            color: white;
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            transition: background 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-watch:hover {
+            background-color: #b92b2b;
+            transform: scale(1.05);
+        }
 
         /* CUSTOM CHECKBOX */
         .checkbox-container {
@@ -232,12 +265,12 @@
         /* RESPONSIVE (Téléphone) */
         @media (max-width: 768px) {
             .dashboard {
-                gap: 8px; /* Réduit l'espace entre les cartes */
+                gap: 8px;
             }
             .card {
                 padding: 10px 5px;
                 gap: 5px;
-                flex-direction: column; /* Empile l'icône et le texte */
+                flex-direction: column;
                 text-align: center;
             }
             .icon {
@@ -254,10 +287,11 @@
             .card-content .sub-value {
                 font-size: 10px;
             }
-            /* Ajustements du tableau sur téléphone */
             th, td { padding: 12px 6px; font-size: 13px; }
             .col-num { width: 25px; }
             .col-check { width: 30px; }
+            td.col-duration { flex-direction: column; align-items: flex-end; gap: 4px; }
+            .btn-watch { font-size: 10px; padding: 4px 8px; }
         }
     </style>
 </head>
@@ -269,7 +303,6 @@
         <h1>MCU – Liste des Films</h1>
     </div>
 
-    <!-- La barre collante contient les cartes -->
     <div class="sticky-bar">
         <div class="dashboard">
             <div class="card">
@@ -321,48 +354,48 @@
 </div>
 
 <script>
-    // Liste des films
+    // Liste des films avec leurs IDs TMDB officiels
     const movies = [
-        { id: 1, title: "Iron Man (2008)", duration: "2h 06m" },
-        { id: 2, title: "L'Incroyable Hulk (2008)", duration: "1h 52m" },
-        { id: 3, title: "Iron Man 2 (2010)", duration: "2h 04m" },
-        { id: 4, title: "Thor (2011)", duration: "1h 55m" },
-        { id: 5, title: "Captain America: First Avenger (2011)", duration: "2h 04m" },
-        { id: 6, title: "Avengers (2012)", duration: "2h 23m" },
-        { id: 7, title: "Iron Man 3 (2013)", duration: "2h 10m" },
-        { id: 8, title: "Thor : Le Monde des ténèbres (2013)", duration: "1h 52m" },
-        { id: 9, title: "Captain America : Le Soldat de l'Hiver (2014)", duration: "2h 16m" },
-        { id: 10, title: "Les Gardiens de la Galaxie (2014)", duration: "2h 02m" },
-        { id: 11, title: "Avengers : L'Ère d'Ultron (2015)", duration: "2h 21m" },
-        { id: 12, title: "Ant-Man (2015)", duration: "1h 57m" },
-        { id: 13, title: "Captain America : Civil War (2016)", duration: "2h 27m" },
-        { id: 14, title: "Doctor Strange (2016)", duration: "1h 55m" },
-        { id: 15, title: "Les Gardiens de la Galaxie Vol. 2 (2017)", duration: "2h 17m" },
-        { id: 16, title: "Spider-Man: Homecoming (2017)", duration: "2h 13m" },
-        { id: 17, title: "Thor : Ragnarok (2017)", duration: "2h 10m" },
-        { id: 18, title: "Black Panther (2018)", duration: "2h 14m" },
-        { id: 19, title: "Avengers : Infinity War (2018)", duration: "2h 29m" },
-        { id: 20, title: "Ant-Man et la Guêpe (2018)", duration: "1h 58m" },
-        { id: 21, title: "Captain Marvel (2019)", duration: "2h 04m" },
-        { id: 22, title: "Avengers : Endgame (2019)", duration: "3h 01m" },
-        { id: 23, title: "Spider-Man: Far From Home (2019)", duration: "2h 09m" },
-        { id: 24, title: "Black Widow (2021)", duration: "2h 13m" },
-        { id: 25, title: "Shang-Chi et la Légende des Dix Anneaux (2021)", duration: "2h 12m" },
-        { id: 26, title: "Les Éternels (2021)", duration: "2h 37m" },
-        { id: 27, title: "Spider-Man: No Way Home (2021)", duration: "2h 28m" },
-        { id: 28, title: "Doctor Strange in the Multiverse of Madness (2022)", duration: "2h 06m" },
-        { id: 29, title: "Thor: Love and Thunder (2022)", duration: "1h 59m" },
-        { id: 30, title: "Black Panther: Wakanda Forever (2022)", duration: "2h 41m" },
-        { id: 31, title: "Ant-Man et la Guêpe : Quantumania (2023)", duration: "2h 05m" },
-        { id: 32, title: "Les Gardiens de la Galaxie Vol. 3 (2023)", duration: "2h 30m" },
-        { id: 33, title: "The Marvels (2023)", duration: "1h 45m" },
-        { id: 34, title: "Deadpool & Wolverine (2024)", duration: "2h 07m" },
-        { id: 35, title: "Captain America: Brave New World (2025)", duration: "1h 58m" },
-        { id: 36, title: "Thunderbolts* (2025)", duration: "2h 06m" },
-        { id: 37, title: "The Fantastic Four: First Steps (2025)", duration: "1h 55m" },
-        { id: 38, title: "Spider-Man: Brand New Day (2026)", duration: "—" },
-        { id: 39, title: "Avengers: Doomsday (2026)", duration: "—" },
-        { id: 40, title: "Avengers: Secret Wars (2027)", duration: "—" }
+        { id: 1, title: "Iron Man (2008)", duration: "2h 06m", tmdb: 1726 },
+        { id: 2, title: "L'Incroyable Hulk (2008)", duration: "1h 52m", tmdb: 8921 },
+        { id: 3, title: "Iron Man 2 (2010)", duration: "2h 04m", tmdb: 10138 },
+        { id: 4, title: "Thor (2011)", duration: "1h 55m", tmdb: 10195 },
+        { id: 5, title: "Captain America: First Avenger (2011)", duration: "2h 04m", tmdb: 1771 },
+        { id: 6, title: "Avengers (2012)", duration: "2h 23m", tmdb: 24428 },
+        { id: 7, title: "Iron Man 3 (2013)", duration: "2h 10m", tmdb: 68721 },
+        { id: 8, title: "Thor : Le Monde des ténèbres (2013)", duration: "1h 52m", tmdb: 76338 },
+        { id: 9, title: "Captain America : Le Soldat de l'Hiver (2014)", duration: "2h 16m", tmdb: 100402 },
+        { id: 10, title: "Les Gardiens de la Galaxie (2014)", duration: "2h 02m", tmdb: 118340 },
+        { id: 11, title: "Avengers : L'Ère d'Ultron (2015)", duration: "2h 21m", tmdb: 99861 },
+        { id: 12, title: "Ant-Man (2015)", duration: "1h 57m", tmdb: 102899 },
+        { id: 13, title: "Captain America : Civil War (2016)", duration: "2h 27m", tmdb: 271110 },
+        { id: 14, title: "Doctor Strange (2016)", duration: "1h 55m", tmdb: 284052 },
+        { id: 15, title: "Les Gardiens de la Galaxie Vol. 2 (2017)", duration: "2h 17m", tmdb: 283995 },
+        { id: 16, title: "Spider-Man: Homecoming (2017)", duration: "2h 13m", tmdb: 315635 },
+        { id: 17, title: "Thor : Ragnarok (2017)", duration: "2h 10m", tmdb: 284053 },
+        { id: 18, title: "Black Panther (2018)", duration: "2h 14m", tmdb: 284054 },
+        { id: 19, title: "Avengers : Infinity War (2018)", duration: "2h 29m", tmdb: 299536 },
+        { id: 20, title: "Ant-Man et la Guêpe (2018)", duration: "1h 58m", tmdb: 363088 },
+        { id: 21, title: "Captain Marvel (2019)", duration: "2h 04m", tmdb: 299537 },
+        { id: 22, title: "Avengers : Endgame (2019)", duration: "3h 01m", tmdb: 299534 },
+        { id: 23, title: "Spider-Man: Far From Home (2019)", duration: "2h 09m", tmdb: 429617 },
+        { id: 24, title: "Black Widow (2021)", duration: "2h 13m", tmdb: 497698 },
+        { id: 25, title: "Shang-Chi et la Légende des Dix Anneaux (2021)", duration: "2h 12m", tmdb: 566525 },
+        { id: 26, title: "Les Éternels (2021)", duration: "2h 37m", tmdb: 524434 },
+        { id: 27, title: "Spider-Man: No Way Home (2021)", duration: "2h 28m", tmdb: 634649 },
+        { id: 28, title: "Doctor Strange in the Multiverse of Madness (2022)", duration: "2h 06m", tmdb: 453395 },
+        { id: 29, title: "Thor: Love and Thunder (2022)", duration: "1h 59m", tmdb: 616037 },
+        { id: 30, title: "Black Panther: Wakanda Forever (2022)", duration: "2h 41m", tmdb: 505642 },
+        { id: 31, title: "Ant-Man et la Guêpe : Quantumania (2023)", duration: "2h 05m", tmdb: 640146 },
+        { id: 32, title: "Les Gardiens de la Galaxie Vol. 3 (2023)", duration: "2h 30m", tmdb: 447365 },
+        { id: 33, title: "The Marvels (2023)", duration: "1h 45m", tmdb: 609681 },
+        { id: 34, title: "Deadpool & Wolverine (2024)", duration: "2h 07m", tmdb: 533535 },
+        { id: 35, title: "Captain America: Brave New World (2025)", duration: "1h 58m", tmdb: 822119 },
+        { id: 36, title: "Thunderbolts* (2025)", duration: "2h 06m", tmdb: 986056 },
+        { id: 37, title: "The Fantastic Four: First Steps (2025)", duration: "1h 55m", tmdb: 617126 },
+        { id: 38, title: "Spider-Man: Brand New Day (2026)", duration: "—", tmdb: 969681 },
+        { id: 39, title: "Avengers: Doomsday (2026)", duration: "—", tmdb: 1003596 },
+        { id: 40, title: "Avengers: Secret Wars (2027)", duration: "—", tmdb: 1003598 }
     ];
 
     // Convertit "2h 06m" en minutes
@@ -441,7 +474,10 @@
                 </label>
             </td>
             <td class="col-title">${movie.title}</td>
-            <td class="col-duration">${movie.duration}</td>
+            <td class="col-duration">
+                ${movie.duration}
+                <a href="https://movix.fun/movie/${movie.tmdb}" target="_blank" class="btn-watch">▶ Play</a>
+            </td>
         `;
         tbody.appendChild(row);
     });
